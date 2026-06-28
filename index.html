@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ป๊อปลูกโป่งคณิต - เกมคณิตศาสตร์สนุกๆ</title>
+<meta name="description" content="ป๊อปลูกโป่งคณิต เกมคณิตศาสตร์ภาษาไทยสำหรับเด็ก ฝึกบวก ลบ คูณ หาร แบบสนุกสนาน">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-1:#7CC0FF; --sky-2:#6FD1F4; --sky-3:#9EFBF5;
+  --panel:#ffffff; --panel-soft:#eefbff;
+  --ink:#2b3a55; --ink-soft:#5b6b8c;
+  --good:#3ecf8e; --bad:#ef6f6f;
+  --b-red:#FF6B6B; --b-yellow:#FFD93D; --b-green:#6BCB77; --b-purple:#9D7BFF; --b-orange:#FFA552; --b-blue:#4FB6F0;
+  --r-card:26px; --r-btn:18px;
+  --shadow: 0 10px 30px rgba(20,50,90,0.18);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  font-family:'Sarabun',sans-serif;
+  color:var(--ink);
+  background:linear-gradient(160deg,var(--sky-1) 0%,var(--sky-2) 55%,var(--sky-3) 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+  transition: background 0.5s ease;
+}
+
+/* ---------- SPACE THEME ---------- */
+body.theme-space {
+  --sky-1:#0B132B; --sky-2:#1C2541; --sky-3:#3A506B;
+  --panel:#1C2541; --panel-soft:#222E50;
+  --ink:#FFFFFF; --ink-soft:#A5B4FC;
+  --shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+body.theme-space .title-wrap h1 { text-shadow: 0 3px 0 #4338CA, 0 6px 14px rgba(0,0,0,.6); }
+body.theme-space .subtitle { color: #A5B4FC; }
+body.theme-space .mode-btn, body.theme-space .chip, body.theme-space .options-toggle, body.theme-space .toggle-btn, body.theme-space .p-input { background: #222E50; color: #38BDF8; border-color: #1E3A8A; }
+body.theme-space .mode-btn.active, body.theme-space .chip.active { background: #6366F1; border-color: #6366F1; color: #fff; }
+body.theme-space .highscore-bar { background: #222E50; color: #F472B6; }
+
+.cloud{ position:fixed; pointer-events:none; opacity:.55; filter:blur(.5px); animation:drift 60s linear infinite; }
+.cloud svg{width:100%;height:100%;display:block;}
+@keyframes drift{ from{transform:translateX(-10vw);} to{transform:translateX(110vw);} }
+
+.screen{ width:100%; min-height:100vh; display:none; flex-direction:column; align-items:center; padding:18px 16px 40px; position:relative; z-index:2;}
+.screen.active{display:flex;}
+
+.title-wrap{ text-align:center; margin:18px 0 10px; }
+.title-wrap h1{ font-family:'Baloo 2',cursive; font-weight:800; font-size:clamp(2rem,6vw,3.4rem); color:#fff; margin:0; line-height:1.05; text-shadow: 0 3px 0 #3E8BC6, 0 6px 14px rgba(20,60,110,.35); letter-spacing:.5px; }
+.title-wrap .balloon-emoji{display:inline-block; transform:translateY(4px);}
+.subtitle{ color:#eafcff; font-weight:600; margin-top:2px; text-shadow:0 2px 6px rgba(0,40,80,.25); font-size:.95rem;}
+
+.card{ width:100%; max-width:480px; background:var(--panel); border-radius:var(--r-card); box-shadow:var(--shadow); padding:20px; margin-top:14px; }
+.card + .card{ margin-top:16px; }
+.card h2{ font-family:'Baloo 2',cursive; font-size:1.05rem; font-weight:700; color:var(--ink); margin:0 0 12px; text-align:center; }
+
+.mode-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+.mode-btn{ border:none; border-radius:var(--r-btn); padding:14px 4px; cursor:pointer; font-family:'Baloo 2',cursive; font-weight:700; font-size:1.4rem; background:var(--panel-soft); color:#3E8BC6; border:3px solid #cfeefc; transition:transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease; }
+.mode-btn .mode-label{ display:block; font-family:'Sarabun',sans-serif; font-size:.65rem; font-weight:600; margin-top:2px;}
+.mode-btn:hover{ transform:translateY(-2px); box-shadow:0 6px 14px rgba(60,140,200,.25); }
+.mode-btn.active{ background:#908CD9; border-color:#908CD9; color:#fff; box-shadow:0 6px 14px rgba(120,100,220,.35);}
+
+.highscore-bar{ display:flex; align-items:center; justify-content:center; gap:8px; background:var(--panel-soft); border-radius:14px; padding:10px 14px; margin-top:14px; color:#A2529A; font-weight:700; font-size:.95rem; }
+.play-btn{ width:100%; margin-top:14px; border:none; border-radius:22px; padding:18px; font-family:'Baloo 2',cursive; font-weight:800; font-size:1.6rem; letter-spacing:1px; background:linear-gradient(180deg,#FFD93D,#FFB23D); color:#7a4a00; box-shadow:0 8px 0 #d98f1f, 0 14px 24px rgba(180,120,20,.35); cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; }
+.play-btn:active{ transform:translateY(6px); box-shadow:0 2px 0 #d98f1f, 0 6px 12px rgba(180,120,20,.3); }
+
+.toggle-row{ display:flex; gap:10px; margin-top:14px; }
+.toggle-btn{ flex:1; border:3px solid #cfeefc; background:var(--panel-soft); color:#3E8BC6; border-radius:var(--r-btn); padding:10px; font-weight:700; cursor:pointer; font-size:.95rem; display:flex; align-items:center; justify-content:center; gap:6px; transition:all .15s ease; }
+.toggle-btn.active{ background:#9C70BD; border-color:#9C70BD; color:#fff; }
+
+.options-toggle{ width:100%; margin-top:14px; border:none; border-radius:var(--r-btn); background:var(--panel-soft); color:#3E8BC6; font-weight:700; padding:12px; cursor:pointer; font-size:.95rem; border:3px solid #cfeefc; }
+.options-toggle.open{ background:#3E8BC6; color:#fff; border-color:#3E8BC6;}
+.options-panel{ display:none; margin-top:10px; }
+.options-panel.open{ display:block; }
+.chip-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.chip{ border:2.5px solid #cfeefc; background:#fff; color:#3E8BC6; border-radius:14px; padding:9px 12px; font-weight:700; font-size:.85rem; cursor:pointer; flex:1 1 auto; text-align:center; min-width:64px; transition:all .15s ease; }
+.chip.active{ background:#908CD9; border-color:#908CD9; color:#fff; }
+.chip.sticky{ background:#fff; }
+.chip.sticky.active{ background:#3E8BC6; border-color:#3E8BC6; }
+
+/* ---- Timer Custom Input ---- */
+.custom-timer-wrap {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  background: var(--panel-soft);
+  border-radius: 14px;
+  padding: 10px 14px;
+  border: 2px solid #cfeefc;
+}
+.custom-timer-wrap.show { display: flex; }
+.custom-timer-wrap label { font-weight: 700; font-size: .85rem; color: var(--ink-soft); white-space: nowrap; }
+.custom-timer-input {
+  width: 80px;
+  border: 2px solid #908CD9;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-family: 'Baloo 2', cursive;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--panel);
+  outline: none;
+  text-align: center;
+}
+body.theme-space .custom-timer-wrap { background: #222E50; border-color: #1E3A8A; }
+body.theme-space .custom-timer-input { background: #1C2541; color: #fff; border-color: #6366F1; }
+
+.p-input { width: 100%; border: 2px solid #cfeefc; border-radius: 12px; padding: 10px 14px; outline: none; font-family: inherit; font-size: 0.9rem; }
+.p-chip { background: #908CD9; color: white; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; display: flex; align-items: center; gap: 6px; }
+.p-chip span { cursor: pointer; opacity: 0.7; }
+.p-chip span:hover { opacity: 1; }
+
+/* ---------- game screen ---------- */
+#gameScreen{ padding-top:10px; transition: transform 0.1s; }
+.game-top{ width:100%; max-width:900px; display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap: 8px; }
+.home-btn{ border:none; border-radius:14px; background:rgba(255,255,255,.9); color:#3E8BC6; font-weight:700; padding:10px 16px; cursor:pointer; font-size:.9rem; box-shadow:0 4px 10px rgba(0,40,80,.15); }
+body.theme-space .home-btn { background: #222E50; color: #fff; }
+.score-pill{ background:rgba(255,255,255,.9); border-radius:14px; padding:10px 16px; font-weight:700; color:#A2529A; box-shadow:0 4px 10px rgba(0,40,80,.15); font-size:.9rem; white-space: nowrap; }
+body.theme-space .score-pill { background: #222E50; color: #F472B6; }
+
+#turnNameDisplay { font-weight: 800; color: white; background: rgba(0,0,0,0.25); padding: 10px 18px; border-radius: 20px; font-size: 1rem; box-shadow: inset 0 0 10px rgba(255,255,255,0.1); text-align: center; }
+body.theme-space #turnNameDisplay { background: rgba(255,255,255,0.1); }
+
+.hud-container { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.bar-bg { width: 100%; background: rgba(0,0,0,0.15); border-radius: 10px; height: 8px; overflow: hidden; position: relative; }
+body.theme-space .bar-bg { background: rgba(255,255,255,0.1); }
+#timerBarBg { width: 100%; overflow: visible; }
+.bar-fill { height: 100%; width: 0%; transition: width 0.3s ease; }
+#progressBarFill { background: var(--good); }
+#timerBarFill { background: #38BDF8; width: 100%; transition: width 0.1s linear, background-color 0.2s; }
+.panic-mode { animation: flashRed 0.5s infinite alternate; }
+@keyframes flashRed { from { background-color: #FF0000; } to { background-color: #FF6B6B; } }
+
+/* Timer countdown badge */
+#timerCountdown {
+  font-family: 'Baloo 2', cursive;
+  font-weight: 800;
+  font-size: 1rem;
+  color: #38BDF8;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  transition: color 0.2s;
+  text-align: right;
+  line-height: 1;
+}
+#timerCountdown.urgent { color: #FF4500; }
+
+.game-mid{ width:100%; max-width:900px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px; position: relative; }
+.hearts{ font-size:1.3rem; letter-spacing:2px; }
+.heart{ color:#DC7774; }
+.heart.lost{ color:rgba(255,255,255,.35); }
+.mute-btn{ background:none; border:none; font-size:1.4rem; cursor:pointer; color:#fff; }
+
+.question-box{ background:#908CD9; color:#fff; border-radius:18px; padding:12px 22px; font-family:'Baloo 2',cursive; font-weight:700; font-size:clamp(1.05rem,4vw,1.7rem); box-shadow:0 6px 16px rgba(40,30,100,.25); border:3px solid #3E8BC6; text-align: center; min-width: 160px; max-width: 92vw; white-space: nowrap; z-index: 10; }
+body.theme-space .question-box { background: #4F46E5; border-color: #818CF8; }
+
+#comboBanner { position: absolute; right: 0; top: -35px; background: linear-gradient(45deg, #FF4500, #FFA500); color: white; font-weight: 800; padding: 4px 12px; border-radius: 20px; font-size: 0.9rem; box-shadow: 0 4px 10px rgba(255,69,0,0.3); display: none; transform: scale(0); transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 11; }
+#comboBanner.show { display: block; transform: scale(1); }
+
+.balloon-field{ position:relative; width:100%; max-width:900px; height:min(58vh,520px); }
+.balloon{ position:absolute; width:18%; max-width:130px; aspect-ratio:0.82/1; cursor:pointer; transition:opacity .35s ease, transform .35s ease; }
+.balloon svg{ width:100%; height:100%; display:block; filter:drop-shadow(0 8px 10px rgba(20,40,80,.25)); }
+.balloon .ans-text{ position:absolute; left:0; right:0; top:34%; text-align:center; font-family:'Baloo 2',cursive; font-weight:800; font-size:clamp(1.1rem,3.2vw,1.7rem); color:#EEFBFF; text-shadow:0 2px 0 #A9A9A9, 0 3px 6px rgba(0,0,0,.25); pointer-events:none; user-select:none; }
+.balloon.popped{ opacity:0; transform:scale(1.35); }
+.balloon.wrong{ opacity:0; transform:translateY(40px) scale(.6); }
+.balloon.bob{ animation:bob 3.6s ease-in-out infinite; }
+@keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-2deg); } 50%{ transform:translateY(-14px) rotate(2deg); } }
+
+
+
+/* FX & Toasts */
+.particle { position: absolute; width: 10px; height: 10px; border-radius: 50%; pointer-events: none; animation: explode 0.5s ease-out forwards; z-index: 99; }
+@keyframes explode { to { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; } }
+.floating-score { position: fixed; font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 2.5rem; color: #FFD700; text-shadow: 0 4px 10px rgba(0,0,0,0.3), 0 0 15px #FFA500; pointer-events: none; z-index: 100; animation: floatUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+@keyframes floatUp { 0% { transform: translateY(0) scale(0.5); opacity: 1; } 80% { transform: translateY(-60px) scale(1.2); opacity: 0.8; } 100% { transform: translateY(-80px) scale(1.5); opacity: 0; } }
+.shake { animation: shakeEffect 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shakeEffect { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+
+@media (max-width:680px){ .balloon-field{ height:60vh; } .balloon{ width:26%; } .mode-grid{ gap:8px; } .mode-btn{ font-size:1.15rem; padding:12px 2px;} }
+
+/* ---------- modal & leaderboards ---------- */
+.modal-backdrop{ position:fixed; inset:0; background:rgba(20,30,60,.55); display:none; align-items:center; justify-content:center; z-index:50; padding:18px; backdrop-filter: blur(4px); }
+.modal-backdrop.open{ display:flex; }
+.modal-box{ background:rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border-radius:24px; max-width:520px; width:100%; padding:26px 24px; box-shadow:0 20px 50px rgba(0,0,0,.3); position:relative; text-align: center; max-height: 92vh; overflow-y: auto; }
+body.theme-space .modal-box { background: rgba(28, 37, 65, 0.95); border: 2px solid #3A506B; }
+.modal-box h2{ font-family:'Baloo 2',cursive; color:#A2529A; margin:0 0 12px; font-size:1.6rem; }
+body.theme-space .modal-box h2 { color: #F472B6; }
+.modal-box .emoji-big{ font-size:3.5rem; display:block; margin-bottom:6px;}
+
+.dash-table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; text-align: left; font-size: 0.9rem; }
+.dash-table th { background: rgba(144, 140, 217, 0.2); padding: 10px; font-weight: bold; color: var(--ink); }
+.dash-table td { padding: 10px; border-bottom: 1px solid rgba(144, 140, 217, 0.15); color: var(--ink); }
+.dash-table tr.rank-1 { background: rgba(255, 215, 0, 0.15); font-weight: bold; }
+
+.stats-box { background: rgba(144, 140, 217, 0.15); border: 2px solid rgba(144, 140, 217, 0.3); border-radius: 16px; padding: 16px; margin-bottom: 18px; display: flex; justify-content: space-around; }
+.stat-item { display: flex; flex-direction: column; gap: 4px; }
+.stat-label { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
+.stat-value { font-size: 1.4rem; font-weight: 800; font-family: 'Baloo 2', cursive; color: #3E8BC6; }
+body.theme-space .stat-value { color: #38BDF8; }
+
+.modal-actions{ display:flex; gap:10px; justify-content:center; }
+.btn-secondary{ border:none; background:#eefbff; color:#3E8BC6; border-radius:12px; padding:11px 18px; font-weight:700; cursor:pointer; font-size:1rem; }
+body.theme-space .btn-secondary { background: #222E50; color: #38BDF8; }
+.btn-primary{ border:none; background:#908CD9; color:#fff; border-radius:12px; padding:11px 20px; font-weight:700; cursor:pointer; font-size:1rem; box-shadow: 0 4px 15px rgba(144,140,217,0.4); }
+
+.toast-container { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.5); padding: 12px 24px; border-radius: 50px; color: #fff; font-weight: bold; box-shadow: 0 10px 30px rgba(0,0,0,0.25); transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000; display: flex; gap: 10px; align-items: center; }
+body.theme-space .toast-container { background: rgba(30, 58, 138, 0.4); border-color: #4338CA; }
+.toast-container.show { bottom: 30px; }
+</style>
+</head>
+<body>
+
+<div class="cloud" id="bgCloud1" style="top:8%;left:-10vw;width:160px;height:70px;animation-duration:70s;">
+  <svg viewBox="0 0 200 90"><ellipse cx="60" cy="55" rx="55" ry="30" fill="#fff"/><ellipse cx="120" cy="40" rx="45" ry="35" fill="#fff"/><ellipse cx="155" cy="58" rx="35" ry="22" fill="#fff"/></svg>
+</div>
+<div class="cloud" id="bgCloud2" style="top:18%;left:-15vw;width:120px;height:55px;animation-duration:95s;animation-delay:-30s;">
+  <svg viewBox="0 0 200 90"><ellipse cx="60" cy="55" rx="55" ry="30" fill="#fff"/><ellipse cx="120" cy="40" rx="45" ry="35" fill="#fff"/></svg>
+</div>
+
+<div id="achievementToast" class="toast-container">
+  <span id="toastIcon">🏆</span>
+  <span id="toastText">ปลดล็อกฉายาใหม่!</span>
+</div>
+
+<section id="homeScreen" class="screen active">
+  <div class="title-wrap">
+    <h1>ป๊อปลูกโป่ง<span class="balloon-emoji">🎈</span>คณิต</h1>
+    <p class="subtitle">เกมคณิตศาสตร์สนุกๆ ฝึกสมองทุกวัน</p>
+  </div>
+
+  <div class="card">
+    <h2>เลือกโหมดเกม</h2>
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="multiply">×<span class="mode-label">คูณ</span></button>
+      <button class="mode-btn" data-mode="divide">÷<span class="mode-label">หาร</span></button>
+      <button class="mode-btn" data-mode="add">+<span class="mode-label">บวก</span></button>
+      <button class="mode-btn" data-mode="subtract">−<span class="mode-label">ลบ</span></button>
+    </div>
+
+    <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:16px 0 6px;text-align:center;">จำนวนผู้เล่น</p>
+    <div class="chip-row" id="playerModeRow">
+      <button class="chip active" data-pmode="single">👤 เล่นคนเดียว</button>
+      <button class="chip" data-pmode="multi">👥 เล่นหลายคน</button>
+    </div>
+    
+    <div id="multiPlayerSetup" style="display:none; margin:10px 0; background:rgba(0,0,0,0.03); padding:12px; border-radius:16px;">
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" id="playerNameInput" class="p-input" placeholder="พิมพ์ชื่อผู้เล่นที่นี่...">
+        <button id="addPlayerBtn" class="btn-primary" style="padding:0 16px; border-radius:12px; white-space:nowrap;">+ เพิ่ม</button>
+      </div>
+      <div id="playerChipsContainer" class="chip-row"></div>
+    </div>
+
+    <div class="highscore-bar">🏆 <span id="highscoreText">คะแนนสูงสุด: 0 / 10</span></div>
+    <button class="play-btn" id="playBtn">เริ่มเล่น</button>
+
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="audioOnBtn">🔊 เปิดเสียง</button>
+      <button class="toggle-btn" id="audioOffBtn">🔇 ปิดเสียง</button>
+    </div>
+
+    <button class="options-toggle" id="optionsToggleBtn">⚙️ ตัวเลือกเกม</button>
+    <div class="options-panel" id="optionsPanel">
+      <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">ธีมของเกม</p>
+      <div class="chip-row" id="themeRow">
+        <button class="chip active" data-theme="sky">🌤️ ท้องฟ้า</button>
+        <button class="chip" data-theme="space">🚀 อวกาศ</button>
+      </div>
+
+      <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">จำนวนคำถาม (ต่อคน)</p>
+      <div class="chip-row" id="questionCountRow">
+        <button class="chip active" data-count="10">10 ข้อ</button>
+        <button class="chip" data-count="20">20 ข้อ</button>
+        <button class="chip" data-count="30">30 ข้อ</button>
+        <button class="chip" data-count="50">50 ข้อ</button>
+        <button class="chip" data-count="100">100 ข้อ</button>
+        <button class="chip" data-count="custom">✏️ กำหนดเอง</button>
+      </div>
+      <div class="custom-timer-wrap" id="customCountWrap">
+        <label for="customCountInput">จำนวนข้อ:</label>
+        <input type="number" id="customCountInput" class="custom-timer-input" min="1" max="999" value="10" placeholder="10">
+        <span style="font-size:.85rem; color:var(--ink-soft); font-weight:600;">ข้อ</span>
+      </div>
+
+      <!-- ★ NEW: ตัวเลือกเวลาต่อข้อ (แยกจาก difficulty) -->
+      <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">⏱️ เวลาต่อข้อ</p>
+      <div class="chip-row" id="timerRow">
+        <button class="chip active" data-timer="0">♾️ ไม่จำกัด</button>
+        <button class="chip" data-timer="10">10 วิ</button>
+        <button class="chip" data-timer="15">15 วิ</button>
+        <button class="chip" data-timer="20">20 วิ</button>
+        <button class="chip" data-timer="custom">✏️ กำหนดเอง</button>
+      </div>
+      <!-- input โชว์เมื่อเลือก "กำหนดเอง" -->
+      <div class="custom-timer-wrap" id="customTimerWrap">
+        <label for="customTimerInput">ตั้งเวลา (วิ):</label>
+        <input type="number" id="customTimerInput" class="custom-timer-input" min="3" max="999" value="30" placeholder="30">
+        <span style="font-size:.85rem; color:var(--ink-soft); font-weight:600;">วินาที</span>
+      </div>
+
+      <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">ระดับความยาก <span style="font-weight:500;font-size:.78rem;">(คุมจำนวนหัวใจ ❤️)</span></p>
+      <div class="chip-row" id="difficultyRow">
+        <button class="chip active" data-difficulty="easy">ง่าย (5 ❤️)</button>
+        <button class="chip" data-difficulty="medium">กลาง (3 ❤️)</button>
+        <button class="chip" data-difficulty="hard">ยาก (1 ❤️)</button>
+      </div>
+
+      <div id="mulDivOptions">
+        <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">ช่วงตัวเลข (ตัวคูณ/ตัวหารที่สุ่ม)</p>
+        <div class="chip-row">
+          <button class="chip toggle-main active" data-group="basic">สูตร 2, 5, 10</button>
+          <button class="chip toggle-main" data-group="mixed1">คละ 1-12</button>
+          <button class="chip toggle-main" data-group="mixed2">คละ 1-20</button>
+        </div>
+        <div class="chip-row">
+          <button class="chip toggle-main" data-group="mixed3">คละ 1-50</button>
+          <button class="chip toggle-main" data-group="mixed4">คละ 1-100</button>
+        </div>
+        <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">เลือกแม่สูตรเฉพาะ</p>
+        <div class="chip-row" id="specificTableRow">
+          <button class="chip sticky" data-table="1">1×</button> <button class="chip sticky" data-table="2">2×</button> <button class="chip sticky" data-table="3">3×</button>
+          <button class="chip sticky" data-table="4">4×</button> <button class="chip sticky" data-table="5">5×</button> <button class="chip sticky" data-table="6">6×</button>
+          <button class="chip sticky" data-table="7">7×</button> <button class="chip sticky" data-table="8">8×</button> <button class="chip sticky" data-table="9">9×</button>
+          <button class="chip sticky" data-table="10">10×</button> <button class="chip sticky" data-table="11">11×</button> <button class="chip sticky" data-table="12">12×</button>
+        </div>
+      </div>
+
+      <div id="addSubOptions" style="display:none;">
+        <p style="font-weight:700;color:var(--ink-soft);font-size:.85rem;margin:14px 0 8px;">ช่วงตัวเลข</p>
+        <div class="chip-row">
+          <button class="chip toggle-main active" data-range="10">คละถึง 10</button>
+          <button class="chip toggle-main" data-range="20">คละถึง 20</button>
+          <button class="chip toggle-main" data-range="50">คละถึง 50</button>
+        </div>
+        <div class="chip-row">
+          <button class="chip toggle-main" data-range="100">คละถึง 100</button>
+          <button class="chip toggle-main" data-range="1000">คละถึง 1,000</button>
+          <button class="chip toggle-main" data-range="10000">คละถึง 10,000</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gameScreen" class="screen">
+  <div class="game-top">
+    <button class="home-btn" id="homeBtnGame">🏠 หน้าหลัก</button>
+    <div id="turnNameDisplay">🎮 ตาของ: <span id="currentTurnName">-</span></div>
+    <div class="score-pill" id="scorePill">คะแนน: 0 / 10</div>
+  </div>
+
+  <div class="hud-container">
+    <div class="bar-bg"><div id="progressBarFill" class="bar-fill"></div></div>
+    <!-- timer row: ตัวเลข + หลอด อยู่คนละ element เพื่อไม่ถูก overflow:hidden ตัด -->
+    <div id="timerBarBg" style="display: none;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div id="timerCountdown">15 วิ</div>
+        <div class="bar-bg" style="flex:1; margin:0;"><div id="timerBarFill" class="bar-fill" style="width:100%;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-mid">
+    <button class="mute-btn" id="muteBtnGame">🔊</button>
+    <div class="hearts" id="heartsBox"></div>
+    <div id="comboBanner">Combo x3! 🔥</div>
+    <div class="question-box" id="questionBox">10 × 10</div>
+  </div>
+  
+  <div class="balloon-field" id="balloonField"></div>
+</section>
+
+<div class="modal-backdrop" id="feedbackModal">
+  <div class="modal-box">
+    <span class="emoji-big" id="feedbackEmoji">🎉</span>
+    <h2 id="feedbackTitle">จบการแข่งขัน!</h2>
+    <div id="feedbackBody">สรุปผลคะแนนแมตช์นี้</div>
+    
+    <div id="leaderboardSection" style="display:none;">
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>อันดับ</th>
+            <th>ผู้เล่น</th>
+            <th>คะแนน</th>
+            <th>แม่นยำ</th>
+            <th>เวลาเฉลี่ย</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+
+    <div class="stats-box" id="singleStatsBox">
+      <div class="stat-item">
+        <span class="stat-label">🎯 ความแม่นยำ</span>
+        <span class="stat-value"><span id="statAcc">0</span>%</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">⏱️ เวลาเฉลี่ย</span>
+        <span class="stat-value"><span id="statTime">0</span> วิ</span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" id="feedbackHomeBtn">หน้าหลัก</button>
+      <button class="btn-primary" id="feedbackAgainBtn">เล่นอีกครั้ง</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+const state = {
+  mode: "multiply", questionCount: 10, difficulty: "easy",
+  mulDivGroup: "basic", specificTables: new Set(), addSubRange: "10",
+  audioOn: true, theme: "sky", lastTickSec: -1,
+
+  // ★ NEW: timerSeconds = 0 คือไม่จำกัดเวลา, ค่าอื่นคือวินาที
+  timerSeconds: 0,
+
+  // Multiplayer setup
+  isMultiplayer: false,
+  multiplayerNames: [],
+  players: [],
+  currentPlayerIdx: 0,
+
+  // Single Question tracking
+  qStartTime: 0,
+  busy: false
+};
+
+state.selectedTables = new Set();
+const HIGH_KEY = "bpm_th_highscore_v1";
+let timerInterval = null;
+
+/* =========================================================
+   AUDIO & FX
+   ========================================================= */
+let actx = null;
+function getCtx(){ if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); return actx; }
+function beep(freq, dur, type, vol, delay){
+  if(!state.audioOn) return;
+  try{ const ctx = getCtx(); const t0 = ctx.currentTime + (delay||0); const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(vol||0.18, t0+0.02); gain.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+    osc.connect(gain).connect(ctx.destination); osc.start(t0); osc.stop(t0+dur+0.02);
+  }catch(e){}
+}
+function playPop(){ beep(880,0.09,"triangle",0.22,0); beep(1320,0.12,"triangle",0.16,0.05); }
+function playBossHit(){ beep(150,0.15,"sawtooth",0.3,0); beep(100,0.2,"square",0.3,0.05); }
+function playDeflate(){ beep(220,0.28,"sawtooth",0.15,0); beep(140,0.3,"sawtooth",0.12,0.08); }
+
+// ★ ชัยชนะ/พ่ายแพ้: เปลี่ยนสไตล์ตามธีม — sky สดใสเร็ว, space ลอยกว้างช้ากว่า
+function playWin(){
+  if(state.theme === "space"){
+    // ลอยกว้าง: โน้ตห่างกันมากกว่า ความถี่ต่ำกว่า ใช้ sine ให้ฟีลนิ่มกว้าง พร้อมโน้ตคู่ห่าง (กว้าง) ซ้อนทับ
+    [392.00,523.25,622.25,784.00].forEach((f,i)=>{ beep(f,0.55,"sine",0.16,i*0.22); beep(f*1.5,0.5,"sine",0.07,i*0.22+0.05); });
+  } else {
+    [523,659,784,1046].forEach((f,i)=>beep(f,0.22,"triangle",0.2,i*0.12));
+  }
+}
+function playLose(){
+  if(state.theme === "space"){
+    [349.23,293.66,220.00].forEach((f,i)=>{ beep(f,0.6,"sawtooth",0.12,i*0.25); beep(f*0.5,0.65,"sine",0.10,i*0.25); });
+  } else {
+    [392,330,262].forEach((f,i)=>beep(f,0.3,"sine",0.18,i*0.15));
+  }
+}
+function playCombo(){ beep(587.33,0.1,"sine",0.2,0); beep(698.46,0.1,"sine",0.2,0.05); beep(880.00,0.15,"sine",0.2,0.1); }
+function playTick(urgent){ beep(urgent ? 900 : 600, 0.05, "square", 0.08, 0); }
+
+/* =========================================================
+   BACKGROUND MUSIC
+   ★ เล่นวนต่อเนื่อง: schedule โน้ตทั้งหมดล่วงหน้าด้วย AudioContext time
+   (ไม่ใช้ setInterval/setTimeout เพื่อเรียกเล่นเสียง เพราะ timer ของ JS
+   ไม่แม่นยำพอ ทำให้เสียงสะดุด/ขาดเป็นช่วงๆ — แก้ด้วยการ schedule ล่วงหน้า
+   เป็นชุดใหญ่ๆ ใน AudioContext เอง ซึ่งมีนาฬิกาเป็นของตัวเองที่แม่นยำกว่า)
+   ★ ทำนองแยกตามธีม: sky = สดใสเร็ว, space = ลึกลับลอยๆ ช้ากว่า
+   ========================================================= */
+const bgMusic = {
+  playing: false,
+  nodes: [],          // เก็บ oscillator/gain ที่ active เพื่อเคลียร์ทิ้งตอนหยุดเพลง
+  scheduleTimeoutId: null,
+  nextChunkStart: 0,  // เวลา (AudioContext time) ที่ควร schedule รอบถัดไป
+  loopLenSec: 0,
+  currentTheme: null,    // ธีมที่กำลังเล่นอยู่จริงในเพลง (ใช้เช็คว่าต้อง crossfade ไหม)
+  fadeOutUntil: 0,       // เวลาที่ track เก่าจะ fade เงียบสนิท (สำหรับสลับธีมแบบนิ่มนวล)
+  fadingNodes: []
+};
+
+// ทำนองวนลูป: [โน้ต(Hz หรือ 0=หยุด), ความยาว(วินาที)] — ความยาวรวมของ melody/bass ในธีมเดียวกันต้องเท่ากันเป๊ะ
+const BG_THEMES = {
+  sky: {
+    melodyType: "triangle", bassType: "sine", melodyVol: 0.05, bassVol: 0.06,
+    // ทำนอง: Twinkle Twinkle Little Star (เพลงพื้นบ้าน public domain) ตัดให้วนลูปสั้นลง
+    melody: [
+      [261.63,0.28],[0,0.02],[261.63,0.28],[0,0.02],[392.00,0.28],[0,0.02],[392.00,0.28],[0,0.02],
+      [440.00,0.28],[0,0.02],[440.00,0.28],[0,0.02],[392.00,0.60],[0,0.06],
+      [349.23,0.28],[0,0.02],[349.23,0.28],[0,0.02],[329.63,0.28],[0,0.02],[329.63,0.28],[0,0.02],
+      [293.66,0.28],[0,0.02],[293.66,0.28],[0,0.02],[261.63,0.60],[0,0.06],
+      [392.00,0.28],[0,0.02],[392.00,0.28],[0,0.02],[349.23,0.28],[0,0.02],[349.23,0.28],[0,0.02],
+      [329.63,0.28],[0,0.02],[329.63,0.28],[0,0.02],[293.66,0.60],[0,0.06],
+      [261.63,0.28],[0,0.02],[261.63,0.28],[0,0.02],[392.00,0.28],[0,0.02],[392.00,0.28],[0,0.02],
+      [440.00,0.28],[0,0.02],[440.00,0.28],[0,0.02],[392.00,0.60],[0,0.06],
+      [349.23,0.28],[0,0.02],[349.23,0.28],[0,0.02],[329.63,0.28],[0,0.02],[329.63,0.28],[0,0.02],
+      [293.66,0.28],[0,0.02],[293.66,0.28],[0,0.02],[261.63,0.60],[0,0.06]
+    ],
+    bass: [
+      [65.41,1.20],[0,0.03],[98.00,1.20],[0,0.03],
+      [87.31,1.20],[0,0.03],[65.41,1.20],[0,0.03],
+      [98.00,1.20],[0,0.03],[87.31,1.20],[0,0.03],
+      [65.41,1.20],[0,0.03],[98.00,1.20],[0,0.03],
+      [87.31,1.20],[0,0.03],[65.41,1.20],[0,0.03]
+    ]
+  },
+  space: {
+    melodyType: "sine", bassType: "sawtooth", melodyVol: 0.045, bassVol: 0.05,
+    // โหมดอวกาศ: ทำนองมาร์ชสไตล์ไซไฟ ออริจินัล (ไม่ใช่ทำนอง Star Wars ต้นฉบับ เพื่อเลี่ยงปัญหาลิขสิทธิ์)
+    melody: [
+      [293.66,0.45],[0,0.05],[293.66,0.45],[0,0.05],[293.66,0.45],[0,0.05],
+      [349.23,0.30],[0,0.03],[392.00,0.30],[0,0.03],[293.66,0.75],[0,0.10],
+      [440.00,0.45],[0,0.05],[440.00,0.45],[0,0.05],[440.00,0.45],[0,0.05],
+      [466.16,0.30],[0,0.03],[392.00,0.30],[0,0.03],[349.23,0.75],[0,0.10]
+    ],
+    bass: [
+      [146.83,1.45],[0,0.05],
+      [196.00,1.46],[0,0.05],
+      [220.00,1.45],[0,0.05],
+      [146.83,1.46],[0,0.05]
+    ]
+  }
+};
+
+function trackLenSec(track){ return track.reduce((s,[,d])=>s+d, 0); }
+
+function scheduleTrack(track, t0, ctx, type, vol){
+  let t = t0;
+  track.forEach(([freq, dur]) => {
+    if(freq > 0){
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.03);
+      gain.gain.setValueAtTime(vol, t + dur - 0.05 > t ? t + dur - 0.05 : t);
+      gain.gain.linearRampToValueAtTime(0, t + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t); osc.stop(t + dur + 0.02);
+      bgMusic.nodes.push({osc, gain});
+    }
+    t += dur;
+  });
+  return t;
+}
+
+function scheduleBgChunk(){
+  if(!bgMusic.playing || !state.audioOn) return;
+  const ctx = getCtx();
+  const themeKey = (state.theme === "space") ? "space" : "sky";
+  const theme = BG_THEMES[themeKey];
+  bgMusic.currentTheme = themeKey;
+
+  // ป้องกันเริ่มเวลาในอดีต (เผื่อ tab ถูกพักไว้)
+  const startAt = Math.max(bgMusic.nextChunkStart, ctx.currentTime + 0.05);
+  const endMelody = scheduleTrack(theme.melody, startAt, ctx, theme.melodyType, theme.melodyVol);
+  const endBass = scheduleTrack(theme.bass, startAt, ctx, theme.bassType, theme.bassVol);
+  bgMusic.nextChunkStart = Math.max(endMelody, endBass);
+  bgMusic.loopLenSec = bgMusic.nextChunkStart - startAt;
+
+  // ตั้งเวลาล่วงหน้าให้ schedule รอบต่อไป *ก่อน* ที่รอบนี้จะเล่นจบ
+  // เพื่อให้ไม่มีช่วงเงียบคั่นระหว่างลูป (กันเสียงขาดๆ หายๆ)
+  const msUntilNext = Math.max(50, (bgMusic.nextChunkStart - ctx.currentTime - 0.4) * 1000);
+  bgMusic.scheduleTimeoutId = setTimeout(scheduleBgChunk, msUntilNext);
+}
+
+function startBgMusic(){
+  if(bgMusic.playing) return;
+  bgMusic.playing = true;
+  const ctx = getCtx();
+  bgMusic.nextChunkStart = ctx.currentTime + 0.1;
+  bgMusic.currentTheme = (state.theme === "space") ? "space" : "sky";
+  if(state.audioOn) scheduleBgChunk();
+}
+
+function stopBgMusic(){
+  bgMusic.playing = false;
+  clearTimeout(bgMusic.scheduleTimeoutId);
+  bgMusic.nodes.forEach(({osc}) => { try{ osc.stop(); }catch(e){} });
+  bgMusic.nodes = [];
+}
+
+// เรียกตอนเปิด/ปิดเสียงระหว่างเล่นเพลงอยู่ เพื่อให้ resume ต่อแบบไร้รอยต่อ
+function syncBgMusicWithAudioToggle(){
+  if(!bgMusic.playing) return;
+  if(state.audioOn) scheduleBgChunk();
+  else { clearTimeout(bgMusic.scheduleTimeoutId); bgMusic.nodes.forEach(({osc})=>{try{osc.stop();}catch(e){}}); bgMusic.nodes=[]; }
+}
+
+// ★ NEW: สลับธีมเพลงแบบนิ่มนวล (เลือกธีมหน้าโฮม ถ้าเพลงกำลังเล่นอยู่จะ fade ไปธีมใหม่)
+function switchBgMusicTheme(){
+  if(!bgMusic.playing || !state.audioOn) return; // ถ้ายังไม่เล่นเพลง รอบหน้าที่ startBgMusic จะหยิบธีมล่าสุดไปเล่นเองอยู่แล้ว
+  const newThemeKey = (state.theme === "space") ? "space" : "sky";
+  if(newThemeKey === bgMusic.currentTheme) return; // ธีมเดิม ไม่ต้องทำอะไร
+
+  const ctx = getCtx();
+  const fadeTime = ctx.currentTime + 0.35;
+  // ★ ดึง gain ลงนิ่มๆ ใน 0.35 วิ จริงๆ (ไม่ใช่แค่ตัด oscillator) เพื่อไม่ให้มีเสียง "click" ตอนสลับธีม
+  bgMusic.nodes.forEach(({osc, gain}) => {
+    try{
+      gain.gain.cancelScheduledValues(ctx.currentTime);
+      gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0, fadeTime);
+      osc.stop(fadeTime + 0.02);
+    }catch(e){}
+  });
+  clearTimeout(bgMusic.scheduleTimeoutId);
+  // เริ่มชุดใหม่ของธีมใหม่ทันทีหลัง fade เก่าจบ ไม่ทิ้งช่วงเงียบ
+  bgMusic.nextChunkStart = fadeTime;
+  bgMusic.scheduleTimeoutId = setTimeout(scheduleBgChunk, 300);
+}
+
+function shakeScreen() { const screen = document.getElementById("gameScreen"); screen.classList.remove("shake"); void screen.offsetWidth; screen.classList.add("shake"); }
+function showFloatingScore(x, y, text) { const f = document.createElement("div"); f.className = "floating-score"; f.textContent = text; f.style.left = (x - 20) + "px"; f.style.top = (y - 30) + "px"; document.body.appendChild(f); setTimeout(() => f.remove(), 800); }
+function createParticleBurst(x, y, colorClass, isLarge = false) {
+  const field = el("balloonField"); const hex = {"b-red":"#FF6B6B","b-yellow":"#FFD93D","b-green":"#6BCB77","b-purple":"#9D7BFF","b-orange":"#FFA552","b-blue":"#4FB6F0"}[colorClass] || "#fff";
+  const count = isLarge ? 25 : 12;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("div"); p.className = "particle"; p.style.backgroundColor = hex; p.style.left = x + "px"; p.style.top = y + "px";
+    if(isLarge) { p.style.width = "14px"; p.style.height = "14px"; }
+    const angle = Math.random() * Math.PI * 2; const speed = Math.random() * (isLarge ? 180 : 100) + 40;
+    p.style.setProperty("--x", Math.cos(angle) * speed + "px"); p.style.setProperty("--y", Math.sin(angle) * speed + "px");
+    field.appendChild(p); setTimeout(() => p.remove(), 500);
+  }
+}
+
+/* =========================================================
+   MATH GENERATION
+   ========================================================= */
+function getRandomIntInclusive(min, max){ min=Math.ceil(min); max=Math.floor(max); return Math.floor(Math.random()*(max-min+1))+min; }
+function shuffleArray(arr){ for(let i=arr.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i], arr[j]]=[arr[j], arr[i]]; } return arr; }
+const el = (id) => document.getElementById(id);
+
+function tablePoolForMulDiv(){
+  if(state.selectedTables.size>0) return Array.from(state.selectedTables).map(Number);
+  if(state.mulDivGroup === "basic") return [2,5,10];
+  if(state.mulDivGroup === "mixed1") return [1,2,3,4,5,6,7,8,9,10,11,12];
+  if(state.mulDivGroup === "mixed2") return Array.from({length:20}, (_,i)=>i+1);
+  if(state.mulDivGroup === "mixed3") return Array.from({length:50}, (_,i)=>i+1);
+  return Array.from({length:100}, (_,i)=>i+1); // mixed4
+}
+// ★ ช่วงตัวคูณ/ตัวหารอีกฝั่ง (operand คู่) อิงตาม "ช่วงตัวเลข" ที่เลือกไว้ ไม่ผูกกับระดับความยากอีกต่อไป
+function maxOperandForGroup(){
+  if(state.mulDivGroup === "basic") return 12;
+  if(state.mulDivGroup === "mixed1") return 12;
+  if(state.mulDivGroup === "mixed2") return 20;
+  if(state.mulDivGroup === "mixed3") return 50;
+  if(state.mulDivGroup === "mixed4") return 100;
+  return 12;
+}
+
+function genQuestion(type) {
+  let a, b, ans, txt;
+  const max = parseInt(state.addSubRange, 10);
+  const tables = tablePoolForMulDiv(); const maxOther = Math.max(maxOperandForGroup(), Math.max(...tables));
+  const fmt = (n) => n.toLocaleString("en-US");
+
+  if(type === "multiply") { a = tables[getRandomIntInclusive(0, tables.length-1)]; b = getRandomIntInclusive(1, maxOther); ans = a*b; txt = fmt(a)+" × "+fmt(b); }
+  else if(type === "divide") { a = tables[getRandomIntInclusive(0, tables.length-1)]; ans = getRandomIntInclusive(1, maxOther); b = a*ans; txt = fmt(b)+" ÷ "+fmt(a); }
+  else if(type === "add") { a = getRandomIntInclusive(0, max); b = getRandomIntInclusive(0, max-a>=0?max-a:0); ans = a+b; txt = fmt(a)+" + "+fmt(b); }
+  else if(type === "subtract") { a = getRandomIntInclusive(0, max); b = getRandomIntInclusive(0, a); ans = a-b; txt = fmt(a)+" − "+fmt(b); }
+  return { answer: ans, text: txt };
+}
+
+function generateWrongAnswers(correct, count){
+  const wrongs = new Set(); const spread = (state.mode==="multiply"||state.mode==="divide")?Math.max(6,Math.ceil(correct*0.35)):Math.max(5,Math.ceil((correct||1)*0.5));
+  let guard=0;
+  while(wrongs.size<count && guard<400){
+    guard++; let cand; const r = Math.random();
+    if(r<0.5) cand = correct + (Math.random()<0.5 ? getRandomIntInclusive(1,spread) : -getRandomIntInclusive(1,spread));
+    else if(r<0.75 && correct>1) cand = correct + (getRandomIntInclusive(1,3)*(Math.random()<0.5?1:-1));
+    else cand = getRandomIntInclusive(Math.max(0,correct-spread*2), correct+spread*2);
+    cand = Math.round(cand); if(cand!==correct && cand>=0) wrongs.add(cand);
+  }
+  let filler = correct+spread*2+1; while(wrongs.size<count){ if(filler!==correct && filler>=0) wrongs.add(filler); filler++; }
+  return Array.from(wrongs).slice(0,count);
+}
+
+/* =========================================================
+   TIMER — ★ ปรับใหม่: อ่านจาก state.timerSeconds แทน difficulty
+   ========================================================= */
+function startTimer() {
+  clearInterval(timerInterval);
+  el("timerBarFill").classList.remove("panic-mode");
+  el("timerBarFill").style.backgroundColor = "#38BDF8";
+  el("timerCountdown").classList.remove("urgent");
+  state.lastTickSec = -1;
+  state.qStartTime = Date.now();
+
+  // ★ ถ้า timerSeconds === 0 คือไม่จำกัดเวลา ซ่อนหลอด
+  if (state.timerSeconds === 0) {
+    el("timerBarBg").style.display = "none";
+    return;
+  }
+
+  // ★ มีเวลา: แสดงหลอด + countdown
+  el("timerBarBg").style.display = "block";
+  el("timerBarFill").style.width = "100%";
+  const duration = state.timerSeconds * 1000;
+
+  // อัปเดต countdown badge ทันที
+  el("timerCountdown").textContent = state.timerSeconds + " วิ";
+
+  timerInterval = setInterval(() => {
+    const timePassed = Date.now() - state.qStartTime;
+    const timeLeft = duration - timePassed;
+    const pct = Math.max(0, (timeLeft / duration) * 100);
+
+    // อัปเดตหลอด
+    el("timerBarFill").style.width = pct + "%";
+
+    // อัปเดต countdown badge (วินาทีที่เหลือ)
+    const secLeft = Math.max(0, Math.ceil(timeLeft / 1000));
+    el("timerCountdown").textContent = secLeft + " วิ";
+
+    // ★ Panic mode: เหลือน้อยกว่า 30% หรือน้อยกว่า 5 วิ (เอาค่าใดค่าหนึ่ง)
+    const panicThreshold = Math.min(5000, duration * 0.3);
+    if (timeLeft <= panicThreshold && timeLeft > 0) {
+      el("timerBarFill").classList.add("panic-mode");
+      el("timerCountdown").classList.add("urgent");
+      // เสียง tick ทุกวินาที
+      if (secLeft !== state.lastTickSec && secLeft > 0) {
+        playTick(secLeft <= 2);
+        state.lastTickSec = secLeft;
+      }
+    }
+
+    if (timePassed >= duration) {
+      clearInterval(timerInterval);
+      el("timerCountdown").textContent = "0 วิ";
+      handleTimeout();
+    }
+  }, 50);
+}
+
+/* =========================================================
+   GAME CONTROL & TURNS
+   ========================================================= */
+function handleTimeout() {
+  if (state.busy) return; state.busy = true; playDeflate(); shakeScreen();
+
+  let p = state.players[state.currentPlayerIdx];
+  p.health--; p.combo = 0; p.turnsPlayed++;
+
+  setTimeout(() => {
+    state.busy = false;
+    state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+    nextQuestion();
+  }, 600);
+}
+
+function startGame(){
+  let maxH = state.difficulty === "easy" ? 5 : (state.difficulty === "medium" ? 3 : 1);
+
+  if (state.isMultiplayer) {
+    if (state.multiplayerNames.length === 0) {
+      alert("กรุณาเพิ่มชื่อผู้เล่นอย่างน้อย 1 คน หรือเลือกโหมดเล่นคนเดียวครับ");
+      return;
+    }
+    state.players = state.multiplayerNames.map(name => ({
+      name: name, score: 0, health: maxH, maxHealth: maxH,
+      totalClicks: 0, correctClicks: 0, totalResponseTime: 0, combo: 0, turnsPlayed: 0
+    }));
+  } else {
+    state.players = [{
+      name: "ผู้เล่นทั่วไป", score: 0, health: maxH, maxHealth: maxH,
+      totalClicks: 0, correctClicks: 0, totalResponseTime: 0, combo: 0, turnsPlayed: 0
+    }];
+  }
+
+  state.currentPlayerIdx = 0;
+  state.busy = false;
+  el("comboBanner").classList.remove("show");
+  el("turnNameDisplay").style.display = state.isMultiplayer ? "block" : "none";
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  el("gameScreen").classList.add("active");
+  startBgMusic();
+  nextQuestion();
+}
+
+function nextQuestion(){
+  clearInterval(timerInterval);
+
+  let checkedCount = 0;
+  let foundPlayer = false;
+  while (checkedCount < state.players.length) {
+    let p = state.players[state.currentPlayerIdx];
+    if (p.health > 0 && p.turnsPlayed < state.questionCount) {
+      foundPlayer = true;
+      break;
+    }
+    state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+    checkedCount++;
+  }
+
+  if (!foundPlayer) { endGame(); return; }
+
+  let p = state.players[state.currentPlayerIdx];
+
+  el("currentTurnName").textContent = p.name;
+  el("scorePill").textContent = state.isMultiplayer ? `คะแนนของ ${p.name}: ${p.score}` : `คะแนน: ${p.score} / ${state.questionCount}`;
+
+  let hHtml = "";
+  for(let i=0; i<p.maxHealth; i++) { hHtml += `<span class="heart ${i < p.health ? "" : "lost"}">♥</span>`; }
+  el("heartsBox").innerHTML = hHtml;
+
+  el("progressBarFill").style.width = ((p.turnsPlayed / state.questionCount) * 100) + "%";
+
+  const q = genQuestion(state.mode);
+  el("questionBox").textContent = q.text;
+
+  const field = el("balloonField"); field.innerHTML = "";
+  const wrongs = generateWrongAnswers(q.answer, 5); const answers = shuffleArray([q.answer, ...wrongs]);
+  const colors = shuffleArray(["b-red","b-yellow","b-green","b-purple","b-orange","b-blue"]);
+  const positions = window.innerWidth < 700 ?
+    [{left:"4%", top:"2%"}, {left:"40%", top:"10%"}, {left:"4%", top:"36%"}, {left:"40%", top:"44%"}, {left:"4%", top:"70%"}, {left:"40%", top:"78%"}] :
+    [{left:"6%", top:"4%"}, {left:"6%", top:"54%"}, {left:"30%", top:"30%"}, {left:"58%", top:"4%"}, {left:"58%", top:"54%"}, {left:"80%", top:"30%"}];
+
+  answers.forEach((ans, i) => {
+    const wrap = document.createElement("div"); wrap.className = "balloon bob"; wrap.style.left = positions[i].left; wrap.style.top = positions[i].top; wrap.style.animationDelay = (i*0.25)+"s";
+    const isCorrect = ans === q.answer; wrap.dataset.correct = isCorrect ? "1" : "0";
+
+    const svgTpl = (hex) => `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="52" rx="42" ry="50" fill="${hex}"/><ellipse cx="34" cy="32" rx="12" ry="16" fill="#ffffff" opacity="0.28"/><path d="M50 100 L50 112" stroke="#5b6b8c" stroke-width="2" fill="none"/><polygon points="44,100 56,100 50,112" fill="${hex}"/><line x1="50" y1="112" x2="46" y2="128" stroke="#8a93a8" stroke-width="1.5"/></svg>`;
+
+    wrap.dataset.colorClass = colors[i];
+    const hex = {"b-red":"#FF6B6B","b-yellow":"#FFD93D","b-green":"#6BCB77","b-purple":"#9D7BFF","b-orange":"#FFA552","b-blue":"#4FB6F0"}[colors[i]];
+    const ansStr = ans.toLocaleString("en-US");
+    // ★ ปรับขนาดตัวเลขในลูกโป่งให้เล็กลงเมื่อเลขยาว (รองรับหลักพัน/หมื่น)
+    let ansFontSize = "clamp(1.1rem,3.2vw,1.7rem)";
+    if (ansStr.length >= 7) ansFontSize = "clamp(0.75rem,2.2vw,1.05rem)";
+    else if (ansStr.length >= 5) ansFontSize = "clamp(0.9rem,2.6vw,1.3rem)";
+    wrap.innerHTML = svgTpl(hex) + `<div class="ans-text" style="font-size:${ansFontSize};">${ansStr}</div>`;
+    wrap.addEventListener("click", onBalloonClick); field.appendChild(wrap);
+  });
+
+  if (p.combo >= 5) { el("comboBanner").textContent = `Combo x${p.combo}! 🔥 +2 คะแนน`; el("comboBanner").classList.add("show"); }
+  else if (p.combo >= 3) { el("comboBanner").textContent = `Combo x${p.combo}! 🔥 +1 คะแนน`; el("comboBanner").classList.add("show"); }
+  else { el("comboBanner").classList.remove("show"); }
+
+  startTimer();
+}
+
+function onBalloonClick(e){
+  if(state.busy) return;
+  const wrap = e.currentTarget; const isCorrect = wrap.dataset.correct === "1";
+  let p = state.players[state.currentPlayerIdx];
+
+  p.totalClicks++;
+
+  if(isCorrect){
+    state.busy = true; clearInterval(timerInterval);
+    p.correctClicks++;
+    const responseTime = (Date.now() - state.qStartTime) / 1000;
+    p.totalResponseTime += responseTime;
+
+    playPop(); createParticleBurst(e.clientX, e.clientY, wrap.dataset.colorClass, false);
+    wrap.classList.add("popped");
+
+    // คะแนนพื้นฐาน = 1
+    let baseScore = 1;
+
+    // ★ Combo bonus: ตอบถูกติดกัน 3+ = +1, 5+ = +2
+    let comboBonus = 0;
+    if (p.combo >= 4) comboBonus = 2;
+    else if (p.combo >= 2) comboBonus = 1;
+
+    // ★ Speed bonus: ตอบถูกภายใน 3 วิ (เฉพาะเมื่อมีการจับเวลา)
+    let speedBonus = 0;
+    if (state.timerSeconds > 0 && responseTime <= 3) speedBonus = 1;
+
+    let bonusGained = baseScore + comboBonus + speedBonus;
+    p.score += bonusGained; p.combo++; p.turnsPlayed++;
+
+    // แสดง floating score พร้อม label บอกสาเหตุ bonus
+    let bonusLabel = "";
+    if (speedBonus > 0 && comboBonus > 0) bonusLabel = " ⚡🔥";
+    else if (speedBonus > 0) bonusLabel = " ⚡";
+    else if (comboBonus > 0) bonusLabel = " 🔥";
+    showFloatingScore(e.clientX, e.clientY, `+${bonusGained}${bonusLabel}`);
+
+    setTimeout(()=>{
+      state.busy = false;
+      state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+      nextQuestion();
+    }, 450);
+  } else {
+    state.busy = true; clearInterval(timerInterval); playDeflate(); shakeScreen();
+    wrap.classList.add("wrong"); wrap.removeEventListener("click", onBalloonClick);
+
+    p.health--; p.combo = 0; p.turnsPlayed++;
+    el("comboBanner").classList.remove("show");
+
+    let hHtml = "";
+    for(let i=0; i<p.maxHealth; i++) { hHtml += `<span class="heart ${i < p.health ? "" : "lost"}">♥</span>`; }
+    el("heartsBox").innerHTML = hHtml;
+
+    setTimeout(()=>{
+      state.busy = false;
+      state.currentPlayerIdx = (state.currentPlayerIdx + 1) % state.players.length;
+      nextQuestion();
+    }, 500);
+  }
+}
+
+function endGame(){
+  clearInterval(timerInterval);
+  stopBgMusic();
+
+  if (state.isMultiplayer) {
+    el("leaderboardSection").style.display = "block";
+    el("singleStatsBox").style.display = "none";
+    el("feedbackTitle").textContent = "🏆 สรุปอันดับการแข่งขัน 🏆";
+    el("feedbackEmoji").textContent = "📊";
+
+    let ranked = [...state.players].sort((a, b) => {
+      if(b.score !== a.score) return b.score - a.score;
+      let accA = a.totalClicks > 0 ? (a.correctClicks / a.totalClicks) : 0;
+      let accB = b.totalClicks > 0 ? (b.correctClicks / b.totalClicks) : 0;
+      return accB - accA;
+    });
+
+    let bHtml = "";
+    ranked.forEach((p, idx) => {
+      let medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `${idx + 1}`));
+      let acc = p.totalClicks > 0 ? Math.round((p.correctClicks / p.totalClicks) * 100) : 0;
+      let avgT = p.correctClicks > 0 ? (p.totalResponseTime / p.correctClicks).toFixed(1) : "0.0";
+      let displayScore = p.health <= 0 && p.score === 0 ? "💀 ตกรอบ" : `${p.score} แต้ม`;
+
+      bHtml += `<tr class="${idx === 0 ? 'rank-1' : ''}">
+        <td>${medal}</td>
+        <td>${p.name}</td>
+        <td>${displayScore}</td>
+        <td>${acc}%</td>
+        <td>${avgT} วิ</td>
+      </tr>`;
+    });
+    el("leaderboardBody").innerHTML = bHtml;
+    el("feedbackBody").innerHTML = `แมตช์รวมพลังสมองสุดเหวี่ยงจบลงแล้วครับบอส!`;
+    playWin();
+  } else {
+    el("leaderboardSection").style.display = "none";
+    el("singleStatsBox").style.display = "flex";
+
+    let p = state.players[0];
+    let acc = p.totalClicks > 0 ? Math.round((p.correctClicks / p.totalClicks) * 100) : 0;
+    let avgT = p.correctClicks > 0 ? (p.totalResponseTime / p.correctClicks).toFixed(1) : "0.0";
+    el("statAcc").textContent = acc; el("statTime").textContent = avgT;
+
+    const raw = localStorage.getItem(HIGH_KEY); const hs = raw ? JSON.parse(raw) : {score:0, total:10};
+    let isNewHigh = false;
+    if((p.score / state.questionCount) > (hs.score / (hs.total||1))){
+      localStorage.setItem(HIGH_KEY, JSON.stringify({score: p.score, total: state.questionCount}));
+      isNewHigh = true;
+    }
+
+    if(isNewHigh) { el("feedbackTitle").textContent = "🏆 สถิติสูงสุดใหม่! 🏆"; el("feedbackEmoji").textContent = "🏆"; playWin(); }
+    else if(p.score >= state.questionCount * 0.5) { el("feedbackTitle").textContent = "เก่งมาก!"; el("feedbackEmoji").textContent = "🎉"; playWin(); }
+    else { el("feedbackTitle").textContent = "สู้ๆ ลองใหม่อีกรอบ!"; el("feedbackEmoji").textContent = "💪"; playLose(); }
+    el("feedbackBody").textContent = `คุณทำคะแนนโหมดคนเดียวได้ ${p.score} / ${state.questionCount} คะแนน`;
+
+    const nhs = JSON.parse(localStorage.getItem(HIGH_KEY) || '{"score":0,"total":10}');
+    el("highscoreText").textContent = `คะแนนสูงสุด: ${nhs.score} / ${nhs.total}`;
+  }
+
+  el("feedbackModal").classList.add("open");
+}
+
+/* =========================================================
+   UI EVENTS & WORKFLOW
+   ========================================================= */
+function updatePlayerChips() {
+  const container = el("playerChipsContainer"); container.innerHTML = "";
+  state.multiplayerNames.forEach((name, idx) => {
+    const chip = document.createElement("div"); chip.className = "p-chip";
+    chip.innerHTML = `${name} <span data-idx="${idx}">✕</span>`;
+    container.appendChild(chip);
+  });
+  document.querySelectorAll(".p-chip span").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      let idx = parseInt(e.target.dataset.idx);
+      state.multiplayerNames.splice(idx, 1);
+      updatePlayerChips();
+    });
+  });
+}
+
+function wireEvents(){
+  const bind = (sel, fn) => document.querySelectorAll(sel).forEach(el => el.addEventListener("click", () => fn(el)));
+  bind(".mode-btn", b => {
+    document.querySelectorAll(".mode-btn").forEach(x=>x.classList.toggle("active", x===b));
+    state.mode = b.dataset.mode;
+    el("mulDivOptions").style.display = (state.mode==="multiply"||state.mode==="divide")?"":"none";
+    el("addSubOptions").style.display = (state.mode==="add"||state.mode==="subtract")?"":"none";
+  });
+
+  bind("#playerModeRow .chip", c => {
+    document.querySelectorAll("#playerModeRow .chip").forEach(x=>x.classList.toggle("active", x===c));
+    state.isMultiplayer = c.dataset.pmode === "multi";
+    el("multiPlayerSetup").style.display = state.isMultiplayer ? "block" : "none";
+  });
+
+  el("addPlayerBtn").addEventListener("click", () => {
+    let name = el("playerNameInput").value.trim();
+    if(name && !state.multiplayerNames.includes(name)) {
+      state.multiplayerNames.push(name);
+      el("playerNameInput").value = "";
+      updatePlayerChips();
+    }
+  });
+  el("playerNameInput").addEventListener("keypress", (e) => { if(e.key === "Enter") el("addPlayerBtn").click(); });
+
+  bind("#themeRow .chip", c => {
+    document.body.className = c.dataset.theme==="space"?"theme-space":"";
+    document.querySelectorAll("#themeRow .chip").forEach(x=>x.classList.toggle("active", x===c));
+    el("bgCloud1").style.display=c.dataset.theme==="space"?"none":"block";
+    el("bgCloud2").style.display=c.dataset.theme==="space"?"none":"block";
+    state.theme = c.dataset.theme;
+    switchBgMusicTheme();
+  });
+
+  bind("#questionCountRow .chip", c => {
+    document.querySelectorAll("#questionCountRow .chip").forEach(x=>x.classList.remove("active"));
+    c.classList.add("active");
+    if (c.dataset.count === "custom") {
+      el("customCountWrap").classList.add("show");
+      const v = parseInt(el("customCountInput").value, 10);
+      state.questionCount = (!isNaN(v) && v >= 1) ? v : 10;
+    } else {
+      el("customCountWrap").classList.remove("show");
+      state.questionCount = parseInt(c.dataset.count, 10);
+    }
+  });
+
+  el("customCountInput").addEventListener("input", () => {
+    const v = parseInt(el("customCountInput").value, 10);
+    if (!isNaN(v) && v >= 1) state.questionCount = v;
+  });
+
+  // ★ NEW: ระบบเลือกเวลาต่อข้อ (timerRow)
+  bind("#timerRow .chip", c => {
+    document.querySelectorAll("#timerRow .chip").forEach(x=>x.classList.remove("active"));
+    c.classList.add("active");
+    if (c.dataset.timer === "custom") {
+      // โชว์ช่อง input กำหนดเอง
+      el("customTimerWrap").classList.add("show");
+      // อ่านค่าปัจจุบันจาก input
+      const v = parseInt(el("customTimerInput").value, 10);
+      state.timerSeconds = (!isNaN(v) && v >= 3) ? v : 30;
+    } else {
+      el("customTimerWrap").classList.remove("show");
+      state.timerSeconds = parseInt(c.dataset.timer, 10);
+    }
+  });
+
+  // ★ NEW: อัปเดต state.timerSeconds ทันทีเมื่อพิมพ์ใน custom input
+  el("customTimerInput").addEventListener("input", () => {
+    const v = parseInt(el("customTimerInput").value, 10);
+    if (!isNaN(v) && v >= 3) state.timerSeconds = v;
+  });
+
+  bind("#difficultyRow .chip", c => {
+    document.querySelectorAll("#difficultyRow .chip").forEach(x=>x.classList.remove("active"));
+    c.classList.add("active");
+    state.difficulty = c.dataset.difficulty;
+  });
+
+  bind("#mulDivOptions .toggle-main", c => {
+    document.querySelectorAll('#mulDivOptions .toggle-main').forEach(x=>x.classList.remove("active"));
+    c.classList.add("active"); state.mulDivGroup = c.dataset.group;
+  });
+  bind("#addSubOptions .toggle-main", c => {
+    document.querySelectorAll('#addSubOptions .toggle-main').forEach(x=>x.classList.remove("active"));
+    c.classList.add("active"); state.addSubRange = c.dataset.range;
+  });
+  bind("#specificTableRow .chip", c => {
+    const val=c.dataset.table;
+    if(state.selectedTables.has(val)){ state.selectedTables.delete(val); c.classList.remove("active"); }
+    else { state.selectedTables.add(val); c.classList.add("active"); }
+  });
+
+  el("audioOnBtn").addEventListener("click", ()=>{ state.audioOn=true; el("audioOnBtn").classList.add("active"); el("audioOffBtn").classList.remove("active"); el("muteBtnGame").textContent="🔊"; syncBgMusicWithAudioToggle(); });
+  el("audioOffBtn").addEventListener("click", ()=>{ state.audioOn=false; el("audioOffBtn").classList.add("active"); el("audioOnBtn").classList.remove("active"); el("muteBtnGame").textContent="🔇"; syncBgMusicWithAudioToggle(); });
+  el("muteBtnGame").addEventListener("click", ()=>{ state.audioOn=!state.audioOn; el("muteBtnGame").textContent=state.audioOn?"🔊":"🔇"; if(state.audioOn)el("audioOnBtn").click(); else el("audioOffBtn").click(); });
+
+  el("optionsToggleBtn").addEventListener("click", ()=>el("optionsPanel").classList.toggle("open"));
+  el("playBtn").addEventListener("click", startGame);
+  el("homeBtnGame").addEventListener("click", ()=>{ clearInterval(timerInterval); stopBgMusic(); document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); el("homeScreen").classList.add("active"); });
+  el("feedbackHomeBtn").addEventListener("click", ()=>{ el("feedbackModal").classList.remove("open"); document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); el("homeScreen").classList.add("active"); });
+  el("feedbackAgainBtn").addEventListener("click", ()=>{ el("feedbackModal").classList.remove("open"); startGame(); });
+}
+
+document.addEventListener("DOMContentLoaded", ()=>{
+  wireEvents();
+  const raw = localStorage.getItem(HIGH_KEY); const hs = raw ? JSON.parse(raw) : {score:0, total:10};
+  el("highscoreText").textContent = `คะแนนสูงสุด: ${hs.score} / ${hs.total}`;
+});
+})();
+</script>
+</body>
+</html>
